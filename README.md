@@ -69,6 +69,11 @@ A live picture of your plant on a web page, drawn from the values the adapter re
     ### **WORK IN PROGRESS**
 -->
 
+### **WORK IN PROGRESS**
+
+- (SeaSpotter) web interface statistics: the runtime totals may also be given in minutes, and a unit of the wrong kind (energy on the runtime page and the other way round) is rejected
+- (SeaSpotter) Navigator 10: the differential temperature control pump (M88) gets a name in all languages; the heating/cooling valve row is recognised in the spelling of newer firmware
+
 ### 0.2.2 (2026-11-18)
 
 - (SeaSpotter) unused objects are no longer deleted when they have custom settings (history, logging); they are kept and a warning names them (only relevant with "remove inactive states" switched on)

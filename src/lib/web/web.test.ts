@@ -319,6 +319,17 @@ describe('web statistics', () => {
         ).to.deep.equal({});
     });
 
+    it('takes minutes for the runtime totals and rejects a unit of the other kind', () => {
+        const rows = [[{ name: 'Heizen' }]];
+        const total = (unitTotal: string, kind: 'h' | 'kWh'): unknown =>
+            parseStatistics({ data: { unitTotal, total: [{ name: 'Heizen', value: 120 }] }, items: rows }, kind)?.total;
+        expect(total('min', 'h')).to.deep.equal({ heating: 2 });
+        expect(total('H', 'h')).to.deep.equal({ heating: 120 });
+        expect(total('kWh', 'h')).to.deep.equal({});
+        expect(total('min', 'kWh')).to.deep.equal({});
+        expect(total('MWh', 'kWh')).to.deep.equal({ heating: 120000 });
+    });
+
     it('marks a page whose category names it does not know (a Navigator that is not set to German or English)', () => {
         expect(parseStatistics(heat)?.unknownLanguage).to.equal(undefined);
         const italian = page(

@@ -7210,5 +7210,17 @@
         "pl": "Pompa stacji c.w.u. przepływowej",
         "uk": "Насос станції свіжої води",
         "zh-cn": "即热热水站水泵"
+    },
+    "Differential temperature control pump": {
+        "de": "Pumpe Differenztemperaturregelung",
+        "ru": "Дифференциальный насос контроля температуры",
+        "pt": "Bomba de controle de temperatura diferencial",
+        "nl": "Differentiële temperatuurregelpomp",
+        "fr": "Pompe de régulation de température différentielle",
+        "it": "Pompa per il controllo della temperatura differenziale",
+        "es": "Bomba de control de temperatura diferencial",
+        "pl": "Pompa regulująca różnicę temperatur",
+        "uk": "Насос регулювання перепаду температури",
+        "zh-cn": "差温控制泵"
     }
 }
