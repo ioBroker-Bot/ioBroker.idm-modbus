@@ -62,6 +62,9 @@ const NAMES: Record<string, string> = {
     'elektroheizeinsatz 2kw': 'Electric heating element 2 kW',
     'elektroheizeinsatz 3kw': 'Electric heating element 3 kW',
     'ventil heizen/kühlen': 'Heating/cooling valve',
+    // newer Navigator 10 firmware spells the umlaut out
+    'ventil heizen/kuehlen': 'Heating/cooling valve',
+    'pumpe differenztemperaturregelung': 'Differential temperature control pump',
     'ventil wärme/kälte': 'Heat/cold valve',
     'ventil heizen/vorrang': 'Heating/priority valve',
 };

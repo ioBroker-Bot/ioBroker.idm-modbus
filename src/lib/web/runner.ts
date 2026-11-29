@@ -110,7 +110,7 @@ export class WebRunner {
             const tables: Partial<Record<WebStatisticsKind, WebStatistics>> = {};
             for (const kind of Object.keys(WEB_STATISTICS) as WebStatisticsKind[]) {
                 const answer = await this.host.getData(WEB_STATISTICS[kind].query);
-                const table = answer.ok ? parseStatistics(answer.value) : null;
+                const table = answer.ok ? parseStatistics(answer.value, WEB_STATISTICS[kind].unit) : null;
                 if (table) {
                     tables[kind] = table;
                     if (table.unknownLanguage && !this.languageWarned) {

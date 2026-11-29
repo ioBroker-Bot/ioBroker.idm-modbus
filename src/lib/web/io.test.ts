@@ -48,6 +48,31 @@ describe('web information tables', () => {
         expect(parseIo({ nothing: true })).to.deep.equal({});
     });
 
+    it('publishes the hydraulic outputs of a Navigator 10 with differential temperature control', () => {
+        const io = {
+            analog_out: parseInfoTable(
+                '<table id="idm_info"><tr><td>M71</td><td>HGL Mischer</td><td>2.0</td><td>V</td></tr><tr><td>M88</td><td>Pumpe Differenztemperaturregelung</td><td>-1.0</td><td>%</td></tr></table>',
+            ),
+            digital_out: parseInfoTable(
+                '<table id="idm_info"><tr><td>M61</td><td>Ventil Heizen/Kuehlen</td><td>Heizen</td><td></td></tr></table>',
+            ),
+        };
+        const states = buildIoStates(io, () => false);
+        const common = (id: string): Record<string, unknown> | undefined =>
+            states.objects.find(o => o.id === id)?.object.common as Record<string, unknown> | undefined;
+        expect(common('web.io.analog_out.m71')).to.include({ unit: 'V', type: 'number' });
+        expect(common('web.io.analog_out.m88')).to.include({ unit: '%', type: 'number' });
+        expect(common('web.io.digital_out.m61')).to.include({ type: 'string' });
+        expect(states.values.get('web.io.analog_out.m71')).to.equal(2);
+        // -1 is the Navigator's "off" for the M88 pump; it is published as delivered
+        expect(states.values.get('web.io.analog_out.m88')).to.equal(-1);
+        expect(states.values.get('web.io.digital_out.m61')).to.equal('Heizen');
+        // known names: no raw German text in the state name
+        expect(common('web.io.analog_out.m88')?.name).to.deep.include({
+            en: 'M88 Differential temperature control pump',
+        });
+    });
+
     it('keeps the device text for parts it does not know', () => {
         const states = buildIoStates(
             { digital_out: [{ tag: 'M99', name: 'Sonderpumpe', value: 1, unit: '' }] },

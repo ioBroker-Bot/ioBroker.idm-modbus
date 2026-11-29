@@ -134,8 +134,14 @@ const CATEGORY_NAMES: Record<string, WebCategory> = {
     defrost: 'defrost',
 };
 
-/** Factors from the unit of the lifetime totals (`unitTotal`) to the base unit. */
-const TOTAL_UNIT_FACTORS: Record<string, number> = { h: 1, wh: 0.001, kwh: 1, mwh: 1000, gwh: 1000000 };
+/**
+ * Factors from the unit of the lifetime totals (`unitTotal`) to the base unit, per kind of page: a runtime page counts in hours
+ * (or minutes), an energy page in Wh to GWh. A unit of the other kind is not accepted.
+ */
+const TOTAL_UNIT_FACTORS: Record<'h' | 'kWh', Record<string, number>> = {
+    h: { h: 1, min: 1 / 60 },
+    kWh: { wh: 0.001, kwh: 1, mwh: 1000, gwh: 1000000 },
+};
 
 /**
  * Read one statistics page. The categories come from `items` (rows of columns), the values of a period are arranged the same
@@ -143,9 +149,10 @@ const TOTAL_UNIT_FACTORS: Record<string, number> = { h: 1, wh: 0.001, kwh: 1, mw
  * `unitTotal` (kWh, MWh, ...), the periods already in the base unit (h or kWh, also where the page prints the sum in MWh).
  *
  * @param json the parsed response
+ * @param unit base unit of the page (h for runtime, kWh for energy); without it every known unit is accepted
  * @returns the table, or `null` if the page does not have the expected shape
  */
-export function parseStatistics(json: unknown): WebStatistics | null {
+export function parseStatistics(json: unknown, unit?: 'h' | 'kWh'): WebStatistics | null {
     const page = json as { data?: Record<string, unknown>; items?: unknown } | null;
     const data = page?.data;
     if (!data || !Array.isArray(page?.items)) {
@@ -182,7 +189,8 @@ export function parseStatistics(json: unknown): WebStatistics | null {
     };
     const periods = (list: unknown): WebPeriod[] =>
         Array.isArray(list) ? list.map(period).filter((p): p is WebPeriod => p !== null) : [];
-    const factor = TOTAL_UNIT_FACTORS[text(data.unitTotal).trim().toLowerCase()] ?? NaN;
+    const factors = unit ? TOTAL_UNIT_FACTORS[unit] : { ...TOTAL_UNIT_FACTORS.h, ...TOTAL_UNIT_FACTORS.kWh };
+    const factor = factors[text(data.unitTotal).trim().toLowerCase()] ?? NaN;
     const total: WebStatistics['total'] = {};
     if (Number.isFinite(factor) && Array.isArray(data.total)) {
         for (const entry of data.total as { name?: unknown; value?: unknown }[]) {
