@@ -50,6 +50,47 @@ describe('interpretWords', () => {
             reason: 'undecodable',
         });
     });
+    it('treats the all-ones word outside the range as "not available", not as an out-of-range value', () => {
+        // valve of an unused heat source: INT16, documented 0..1, answers -1 (the scan of the test device says unavailable)
+        expect(interpretWords(reg('valve_heat_source_heat_cool'), [0xffff], 'lowFirst')).to.deep.equal({
+            value: null,
+            valid: false,
+            reason: 'unavailable',
+        });
+        // a real out-of-range number is still reported as such
+        expect(interpretWords(reg('valve_heat_source_heat_cool'), [5], 'lowFirst')).to.deep.include({
+            reason: 'above_max',
+            raw: 5,
+        });
+        // an unset external room temperature (FLOAT -1.0, documented 15..30) is "not available" too
+        expect(interpretWords(reg('hc_a_ext_room_temp'), [0x0000, 0xbf80], 'lowFirst')).to.deep.equal({
+            value: null,
+            valid: false,
+            reason: 'unavailable',
+        });
+        expect(interpretWords(reg('hc_a_ext_room_temp'), [0x0000, 0x4348], 'lowFirst')).to.deep.include({
+            reason: 'above_max',
+            raw: 200,
+        });
+        // -1 inside a range that contains it is a value (bivalence point -1 °C)
+        expect(interpretWords(reg('bivalence_point_1_3rd_gen'), [0xffff], 'lowFirst')).to.deep.include({
+            valid: true,
+            value: -1,
+        });
+    });
+    it('treats 65534 of the external pump demands as "not set" (all devices answer it, the Navigator 2.0 document is silent)', () => {
+        for (const id of ['ext_pump_demand_1', 'ext_pump_demand_2']) {
+            expect(interpretWords(reg(id), [65534], 'lowFirst'), id).to.deep.equal({
+                value: null,
+                valid: false,
+                reason: 'unavailable',
+            });
+        }
+        expect(interpretWords(reg('ext_pump_demand_1'), [40], 'lowFirst'), 'a demand of 40 %').to.deep.include({
+            valid: true,
+            value: 40,
+        });
+    });
     it('accepts a switch-off temperature up to 67 (the controller stores more than the manual documents)', () => {
         expect(interpretWords(reg('dhw_charge_off_temp'), [63], 'lowFirst')).to.deep.include({
             valid: true,
@@ -80,7 +121,10 @@ describe('Navigator 10 "not available" words', () => {
     it('are all invalid', () => {
         for (const [address, words] of captured) {
             const entry = nav10.find(r => r.address === address) as RegisterEntry;
-            expect(interpretWords(entry, words, 'lowFirst').valid, `${address} ${entry.id}`).to.equal(false);
+            const decoded = interpretWords(entry, words, 'lowFirst');
+            expect(decoded.valid, `${address} ${entry.id}`).to.equal(false);
+            // "not available", not an out-of-range value that would be logged as a warning
+            expect(decoded.reason, `${address} ${entry.id}`).to.equal('unavailable');
         }
     });
 });

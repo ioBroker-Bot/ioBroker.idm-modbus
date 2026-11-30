@@ -72,6 +72,7 @@ A live picture of your plant on a web page, drawn from the values the adapter re
 ### **WORK IN PROGRESS**
 
 - (SeaSpotter) statistics: state ids of the external meters may contain umlauts and hyphens (for example `0_userdata.0.Wärmepumpe.WP-Gesamt_P`); before, such an id was rejected as invalid and the source was switched off
+- (SeaSpotter) the Navigator's "not available" values (-1, the word 0xFFFF, 65534 of the external pump demands) are no longer logged as warnings about out-of-range values
 
 ### 0.2.3 (2026-11-30)
 

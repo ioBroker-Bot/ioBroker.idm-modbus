@@ -63,10 +63,19 @@ function checkRange(reg: RegisterEntry, value: number): DecodedValue {
     if (reg.sentinel.includes(value)) {
         return { value: null, valid: false, reason: 'unavailable' };
     }
-    if (reg.min !== null && value < reg.min) {
+    const below = reg.min !== null && value < reg.min;
+    const above = reg.max !== null && value > reg.max;
+    // -1 (a FLOAT of -1.0, a signed word of -1) and the all-ones word 0xFFFF of an unsigned register are the Navigator's "not
+    // available" for hardware or a value that is not there, also where the PDF documents a range without them (measured at the
+    // test device: the valves of an unused source; captured at a Navigator 10: unset external room temperature and humidity).
+    // That is no out-of-range value worth a warning; inside a range that contains it (-1 °C) it stays a real value.
+    if ((below || above) && (value === -1 || (value === 0xffff && reg.type !== 'FLOAT'))) {
+        return { value: null, valid: false, reason: 'unavailable' };
+    }
+    if (below) {
         return { value: null, valid: false, reason: 'below_min', raw: value };
     }
-    if (reg.max !== null && value > reg.max) {
+    if (above) {
         return { value: null, valid: false, reason: 'above_max', raw: value };
     }
     return { value, valid: true };

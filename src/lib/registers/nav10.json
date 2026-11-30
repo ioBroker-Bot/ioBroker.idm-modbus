@@ -11346,7 +11346,8 @@
             "ownRange": false,
             "cyclicSec": null,
             "sentinel": [
-                -1
+                -1,
+                65534
             ],
             "enum": null,
             "requires": [],
@@ -11392,7 +11393,8 @@
             "ownRange": false,
             "cyclicSec": null,
             "sentinel": [
-                -1
+                -1,
+                65534
             ],
             "enum": null,
             "requires": [],

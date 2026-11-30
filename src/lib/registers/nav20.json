@@ -11280,7 +11280,9 @@
             "step": null,
             "ownRange": false,
             "cyclicSec": null,
-            "sentinel": [],
+            "sentinel": [
+                65534
+            ],
             "enum": null,
             "requires": [],
             "overlaps": [],
@@ -11327,7 +11329,9 @@
             "step": null,
             "ownRange": false,
             "cyclicSec": null,
-            "sentinel": [],
+            "sentinel": [
+                65534
+            ],
             "enum": null,
             "requires": [],
             "overlaps": [],

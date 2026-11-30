@@ -8,10 +8,10 @@ gemeinsamen Adressen überein; Adressen, Zugriff (lesen/schreiben) und EEPROM-Ma
 
 ## Nur im IDM-PDF
 
-| Adresse         | id                                       | Anmerkung                                                                                       |
-| --------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 1714, 1715      | `ext_pump_demand_1`, `ext_pump_demand_2` | Externe Pumpenanforderung; der Navigator regelt selbst, GLT-Ansteuerung laut PDF nicht sinnvoll |
-| 2064 + 65·(z−1) | `zm{z}_room9_relay`                      | Status Relais Raum 9 (A9) je Zonenmodul, zehn Register                                          |
+| Adresse         | id                                       | Anmerkung                                                                                                                                                                               |
+| --------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1714, 1715      | `ext_pump_demand_1`, `ext_pump_demand_2` | Externe Pumpenanforderung; der Navigator regelt selbst, GLT-Ansteuerung laut PDF nicht sinnvoll. Am Gerät lesen beide 65534 (nicht gesetzt, PDF schweigt dazu): als Platzhalter geführt |
+| 2064 + 65·(z−1) | `zm{z}_room9_relay`                      | Status Relais Raum 9 (A9) je Zonenmodul, zehn Register                                                                                                                                  |
 
 ## Nur bei Xerolux (nicht in der Nav-2.0-Liste)
 
