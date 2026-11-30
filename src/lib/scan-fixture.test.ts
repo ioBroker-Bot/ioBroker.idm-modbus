@@ -15,6 +15,17 @@ const fixture = fs.existsSync(fixturePath)
     : undefined;
 const nav20 = loadRegisters('nav20') as RegisterEntry[];
 
+// The scan was made before the register file knew the marker 65534 of the pump demands (1714/1715). The raw answers stay as the
+// device gave them; status and value are what the scan records for them now.
+for (const entry of fixture?.entries ?? []) {
+    const reg = nav20.find(r => r.id === entry.id);
+    const raw = (entry.reads['4']?.ok ? entry.reads['4'] : entry.reads['3'])?.raw;
+    if (reg && raw && entry.status === 'present' && !interpretWords(reg, raw, 'lowFirst').valid) {
+        entry.status = 'unavailable';
+        entry.value = null;
+    }
+}
+
 describe('scan fixture of the test device (IDM Navigator 2.0)', function () {
     before(function () {
         if (!fixture) {

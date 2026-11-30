@@ -78,6 +78,19 @@ describe('interpretWords', () => {
             value: -1,
         });
     });
+    it('treats 65534 of the external pump demands as "not set" (all devices answer it, the Navigator 2.0 document is silent)', () => {
+        for (const id of ['ext_pump_demand_1', 'ext_pump_demand_2']) {
+            expect(interpretWords(reg(id), [65534], 'lowFirst'), id).to.deep.equal({
+                value: null,
+                valid: false,
+                reason: 'unavailable',
+            });
+        }
+        expect(interpretWords(reg('ext_pump_demand_1'), [40], 'lowFirst'), 'a demand of 40 %').to.deep.include({
+            valid: true,
+            value: 40,
+        });
+    });
     it('accepts a switch-off temperature up to 67 (the controller stores more than the manual documents)', () => {
         expect(interpretWords(reg('dhw_charge_off_temp'), [63], 'lowFirst')).to.deep.include({
             valid: true,

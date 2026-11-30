@@ -1481,6 +1481,7 @@
             "access": "RW",
             "group": "glt",
             "poll": "config",
+            "sentinel": [65534],
             "note": "pump-demand-automatic",
             "label": {
                 "de": "Externe Anforderung Grundwasserpumpe M15 / Sole-/Zwischenkreispumpe M16",
@@ -1494,6 +1495,7 @@
             "access": "RW",
             "group": "glt",
             "poll": "config",
+            "sentinel": [65534],
             "note": "pump-demand-automatic",
             "label": {
                 "de": "Externe Anforderung Grundwasserpumpe M15 (SW Max)",
