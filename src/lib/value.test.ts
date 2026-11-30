@@ -22,12 +22,40 @@ describe('interpretWords', () => {
         expect(interpretWords(reg('hc_a_room_temp'), [0x0000, 0xbf80], 'lowFirst')).to.deep.equal({
             value: null,
             valid: false,
+            reason: 'unavailable',
         });
         expect(interpretWords(reg('humidity_sensor'), [0x0000, 0xbf80], 'lowFirst').valid).to.equal(false);
     });
     it('rejects values outside the documented range', () => {
         expect(interpretWords(reg('hp_sum_alarm'), [9], 'lowFirst').valid).to.equal(false);
         expect(interpretWords(reg('dhw_setpoint'), [20], 'lowFirst').valid).to.equal(false); // documented 35..95
+    });
+    it('says why a reading is invalid and keeps the number of an out-of-range one', () => {
+        expect(interpretWords(reg('dhw_setpoint'), [20], 'lowFirst')).to.deep.include({
+            valid: false,
+            reason: 'below_min',
+            raw: 20,
+        });
+        expect(interpretWords(reg('dhw_charge_off_temp'), [70], 'lowFirst')).to.deep.include({
+            valid: false,
+            reason: 'above_max',
+            raw: 70,
+        });
+        expect(interpretWords(reg('charging_pump_status'), [0xffff], 'lowFirst')).to.deep.include({
+            valid: false,
+            reason: 'unavailable',
+        });
+        expect(interpretWords(reg('outdoor_temp'), [1], 'lowFirst')).to.deep.include({
+            valid: false,
+            reason: 'undecodable',
+        });
+    });
+    it('accepts a switch-off temperature up to 67 (the controller stores more than the manual documents)', () => {
+        expect(interpretWords(reg('dhw_charge_off_temp'), [63], 'lowFirst')).to.deep.include({
+            valid: true,
+            value: 63,
+        });
+        expect(interpretWords(reg('dhw_charge_off_temp'), [67], 'lowFirst').valid).to.equal(true);
     });
     it('treats an undecodable word count as invalid', () => {
         expect(interpretWords(reg('outdoor_temp'), [1], 'lowFirst').valid).to.equal(false);

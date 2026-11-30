@@ -75,8 +75,8 @@ describe('nav17 register file', () => {
         expect(interpretWords(mode, [0x0101], 'lowFirst')).to.deep.equal({ value: 1, valid: true });
         expect(interpretWords(mode, [0x0808], 'lowFirst')).to.deep.equal({ value: 8, valid: true });
         expect(interpretWords(mode, [0x0003], 'lowFirst')).to.deep.equal({ value: 3, valid: true });
-        expect(interpretWords(mode, [0xffff], 'lowFirst')).to.deep.equal({ value: null, valid: false }); // not available
-        expect(interpretWords(mode, [0x0909], 'lowFirst')).to.deep.equal({ value: null, valid: false }); // above the documented 8
+        expect(interpretWords(mode, [0xffff], 'lowFirst')).to.deep.include({ value: null, valid: false }); // not available
+        expect(interpretWords(mode, [0x0909], 'lowFirst')).to.deep.include({ value: null, valid: false }); // above the documented 8
     });
 
     it('enables the circuits and blocks that are configured, and has no zone modules', () => {

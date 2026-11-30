@@ -2,12 +2,29 @@ import type { FloatWordOrder } from './constants';
 import { decodeWords } from './modbus/codec';
 import type { RegisterEntry } from './registers/types';
 
+/** Why a reading is invalid: the device says "not available", the words cannot be decoded, or the value is out of range. */
+export type InvalidReason = 'unavailable' | 'undecodable' | 'below_min' | 'above_max';
+
 /** Result of interpreting the raw words of one register. */
 export interface DecodedValue {
     /** the value, or `null` when it is invalid */
     value: number | null;
     /** false for sentinels (device says "not available"), range violations and undecodable words */
     valid: boolean;
+    /** why the reading is invalid (absent for a valid one) */
+    reason?: InvalidReason;
+    /** the decoded number of an out-of-range reading (what the device really delivered) */
+    raw?: number;
+}
+
+/**
+ * Is this an out-of-range reading, i.e. a real number outside the documented range? Unlike "not available" it may be a
+ * corrupt batch read or a range of the manual that is too narrow, so it is worth a second look.
+ *
+ * @param decoded the interpreted reading
+ */
+export function isOutOfRange(decoded: DecodedValue): boolean {
+    return decoded.reason === 'below_min' || decoded.reason === 'above_max';
 }
 
 /**
@@ -22,16 +39,16 @@ export function interpretWords(reg: RegisterEntry, words: readonly number[], ord
     if (reg.lowByte) {
         // Navigator 1.x answers a byte as 0x0101 for 1 (idm-heatpump-hass issue #364); 0xFFFF still means "not available"
         const word = (words[0] ?? 0xffff) & 0xffff;
-        return word === 0xffff ? { value: null, valid: false } : checkRange(reg, word & 0xff);
+        return word === 0xffff ? { value: null, valid: false, reason: 'unavailable' } : checkRange(reg, word & 0xff);
     }
     const value = decodeWords(reg.type, words, order);
     if (value === null) {
-        return { value: null, valid: false };
+        return { value: null, valid: false, reason: 'undecodable' };
     }
     // The Navigator answers 0xFFFF (-1) for status registers of hardware that is not present (measured at the test device:
     // compressors 2-4, smart grid input, pumps), also where the PDF documents no range.
     if ((reg.type === 'UCHAR' || reg.type === 'BOOL') && value === 0xffff) {
-        return { value: null, valid: false };
+        return { value: null, valid: false, reason: 'unavailable' };
     }
     return checkRange(reg, value);
 }
@@ -44,10 +61,13 @@ export function interpretWords(reg: RegisterEntry, words: readonly number[], ord
  */
 function checkRange(reg: RegisterEntry, value: number): DecodedValue {
     if (reg.sentinel.includes(value)) {
-        return { value: null, valid: false };
+        return { value: null, valid: false, reason: 'unavailable' };
     }
-    if ((reg.min !== null && value < reg.min) || (reg.max !== null && value > reg.max)) {
-        return { value: null, valid: false };
+    if (reg.min !== null && value < reg.min) {
+        return { value: null, valid: false, reason: 'below_min', raw: value };
+    }
+    if (reg.max !== null && value > reg.max) {
+        return { value: null, valid: false, reason: 'above_max', raw: value };
     }
     return { value, valid: true };
 }

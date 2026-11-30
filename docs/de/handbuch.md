@@ -192,7 +192,7 @@ _Eine Kaskade aus zwei Wärmepumpen: Die Karte (links unten) zeigt, wie viele de
 
 ## 9. Support
 
-Reiter _Diagnose_ → **Support-Datei erstellen**: ein Bericht für Fehlermeldungen mit der Konfiguration (ohne Host, PIN und Datenpunkt-IDs), Verbindungszustand, Registern ohne Wert, dem letzten Wert jedes Registers und dem letzten Scan-Ergebnis. IP- und E-Mail-Adressen werden entfernt. Die Datei öffnet sich in einem neuen Tab und bleibt im Dateibereich `support` (die letzten fünf). Zusammen mit dem Adapter-Log anhängen (bei Verbindungsproblemen die Log-Stufe _Debug_ einstellen).
+Reiter _Diagnose_ → **Support-Datei erstellen**: ein Bericht für Fehlermeldungen mit der Konfiguration (ohne Host, PIN und Datenpunkt-IDs), Verbindungszustand, Registern ohne Wert (mit Grund, dem vom Gerät gelieferten Wert und dem dokumentierten Bereich bei Werten außerhalb des Bereichs), dem letzten Wert jedes Registers und dem letzten Scan-Ergebnis. IP- und E-Mail-Adressen werden entfernt. Die Datei öffnet sich in einem neuen Tab und bleibt im Dateibereich `support` (die letzten fünf). Ein Register mit einem Wert außerhalb des dokumentierten Bereichs wird ein zweites Mal einzeln gelesen (ein Sammelabruf kann falsche Daten liefern); liegt der Wert dann immer noch außerhalb, protokolliert der Adapter eine Warnung mit dem Wert und dem Bereich und zeigt keinen Wert, bis das Register wieder gültig liest. Zusammen mit dem Adapter-Log anhängen (bei Verbindungsproblemen die Log-Stufe _Debug_ einstellen).
 
 ## 10. Fehlersuche
 

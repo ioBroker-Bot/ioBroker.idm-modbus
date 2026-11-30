@@ -241,7 +241,8 @@
             "group": "dhw",
             "poll": "config",
             "min": 46,
-            "max": 53,
+            "max": 67,
+            "ownRange": true,
             "default": 50,
             "label": { "de": "Warmwasserladung Ausschalttemperatur", "en": "Hot water charge switch-off temperature" }
         },

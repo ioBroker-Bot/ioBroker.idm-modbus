@@ -79,7 +79,16 @@ export interface SupportInput {
     /** connection and request state */
     runtime: Record<string, unknown>;
     /** number of enabled registers and the problem registers */
-    registers: { enabled: number; absent: string[]; invalidReadings: Record<string, number> };
+    registers: {
+        enabled: number;
+        absent: string[];
+        invalidReadings: Record<string, number>;
+        /** the last invalid reading of each register: why, the out-of-range number, the raw words and the documented range */
+        invalidDetails: Record<
+            string,
+            { reason: string; value?: number; rawWords: number[]; min: number | null; max: number | null }
+        >;
+    };
     /** latest reading of every register: the value (or `null` = invalid) and how old it is in seconds */
     samples: Record<string, { value: number | null; ageSeconds: number }>;
     /** summary and suggestion of the last device scan, or `null` */

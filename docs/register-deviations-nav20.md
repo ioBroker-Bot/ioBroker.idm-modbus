@@ -23,10 +23,10 @@ gemeinsamen Adressen überein; Adressen, Zugriff (lesen/schreiben) und EEPROM-Ma
 
 ## Wertebereiche, die abweichen
 
-| Adresse                      | id                    | IDM nav20  | Xerolux    | Entscheidung                                                             |
-| ---------------------------- | --------------------- | ---------- | ---------- | ------------------------------------------------------------------------ |
-| 1034                         | `dhw_charge_off_temp` | 46 bis 53  | 46 bis 67  | PDF                                                                      |
-| 1120 bis 1123, 1226 bis 1231 | Bivalenzpunkte        | -90 bis 40 | -40 bis 40 | PDF; -40 entspricht dem Navigator-10-PDF (siehe Spec, Abschnitt Quellen) |
+| Adresse                      | id                    | IDM nav20  | Xerolux    | Entscheidung                                                                                                                                                                                                                                |
+| ---------------------------- | --------------------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1034                         | `dhw_charge_off_temp` | 46 bis 53  | 46 bis 67  | Xerolux (am Gerät gemessen: 63 °C; die Weboberfläche der Steuerung speichert bis 67). Der Bereich gilt auch für den Lesewert, ein Wert außerhalb wurde sonst verworfen und der Datenpunkt fehlte (Support-Datei vom 2026-11-30, `ownRange`) |
+| 1120 bis 1123, 1226 bis 1231 | Bivalenzpunkte        | -90 bis 40 | -40 bis 40 | PDF; -40 entspricht dem Navigator-10-PDF (siehe Spec, Abschnitt Quellen)                                                                                                                                                                    |
 
 ## Typ und Einheit
 
