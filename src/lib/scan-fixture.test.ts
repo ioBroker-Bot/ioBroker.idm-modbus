@@ -57,6 +57,24 @@ describe('scan fixture of the test device (IDM Navigator 2.0)', function () {
         }
     });
 
+    it('reads every answer of the device as valid or "not available", never as an out-of-range value to warn about', () => {
+        for (const entry of fixture?.entries ?? []) {
+            const reg = nav20.find(r => r.id === entry.id);
+            for (const [fc, read] of Object.entries(entry.reads ?? {})) {
+                if (!reg || !read.ok || !read.raw) {
+                    continue;
+                }
+                const decoded = interpretWords(reg, read.raw, 'lowFirst');
+                const label = `${entry.id} (${entry.address}) FC${fc} raw ${read.raw.join(',')}`;
+                if (entry.status === 'present') {
+                    expect(decoded.valid, label).to.equal(true);
+                } else if (entry.status === 'unavailable') {
+                    expect(decoded.reason, label).to.equal('unavailable');
+                }
+            }
+        }
+    });
+
     it('has plausible temperatures only where registers are present (low word first is right)', () => {
         for (const entry of (fixture as ScanResult).entries) {
             const reg = nav20.find(r => r.id === entry.id) as RegisterEntry;

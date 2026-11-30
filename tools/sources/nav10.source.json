@@ -153,7 +153,7 @@
             "min": 0,
             "max": 100,
             "default": -1,
-            "sentinel": [-1],
+            "sentinel": [-1, 65534],
             "label": {
                 "de": "Externe Anforderung Grundwasserpumpe M15",
                 "en": "External demand groundwater pump M15"
@@ -165,7 +165,7 @@
             "min": 0,
             "max": 100,
             "default": -1,
-            "sentinel": [-1],
+            "sentinel": [-1, 65534],
             "label": {
                 "de": "Externe Anforderung Grundwasserpumpe M15",
                 "en": "External demand groundwater pump M15"

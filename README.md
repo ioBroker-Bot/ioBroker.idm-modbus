@@ -69,6 +69,10 @@ A live picture of your plant on a web page, drawn from the values the adapter re
     ### **WORK IN PROGRESS**
 -->
 
+### **WORK IN PROGRESS**
+
+- (SeaSpotter) the Navigator's "not available" values (-1, the word 0xFFFF, 65534 of the Navigator 10 pump demands) are no longer logged as warnings about out-of-range values
+
 ### 0.2.3 (2026-11-30)
 
 - (SeaSpotter) web interface statistics: the runtime totals may also be given in minutes, and a unit of the wrong kind (energy on the runtime page and the other way round) is rejected
