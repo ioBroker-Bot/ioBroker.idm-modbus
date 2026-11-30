@@ -8,7 +8,12 @@ const input = (): SupportInput => ({
     language: 'de',
     settings: { family: 'nav20', host: '192.168.1.50', webPin: '4711', zoneModules: 1 },
     runtime: { connected: true, lastError: 'Connect to 192.168.1.50 failed, mail admin@example.org' },
-    registers: { enabled: 134, absent: ['compressor_status_2'], invalidReadings: { compressor_status_2: 12 } },
+    registers: {
+        enabled: 134,
+        absent: ['compressor_status_2'],
+        invalidReadings: { compressor_status_2: 12 },
+        invalidDetails: {},
+    },
     samples: { outdoor_temp: { value: 8.7, ageSeconds: 4 } },
     scan: null,
     writes: null,

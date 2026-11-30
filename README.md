@@ -74,6 +74,11 @@ A live picture of your plant on a web page, drawn from the values the adapter re
 - (SeaSpotter) web interface statistics: the runtime totals may also be given in minutes, and a unit of the wrong kind (energy on the runtime page and the other way round) is rejected
 - (SeaSpotter) Navigator 10: the differential temperature control pump (M88) gets a name in all languages; the heating/cooling valve row is recognised in the spelling of newer firmware
 
+### **WORK IN PROGRESS**
+
+- (SeaSpotter) hot water switch-off temperature (1034): values up to 67 °C are accepted (the Navigator stores more than the manual documents); before, such a value was dropped and the state was missing
+- (SeaSpotter) a value outside the documented range is read a second time on its own and, if it stays out of range, logged once as a warning with the value and the range; the support file now lists why a register has no value, the value the device delivered and the raw words
+
 ### 0.2.2 (2026-11-18)
 
 - (SeaSpotter) unused objects are no longer deleted when they have custom settings (history, logging); they are kept and a warning names them (only relevant with "remove inactive states" switched on)

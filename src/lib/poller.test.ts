@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import type { ModbusError, Result } from './modbus/result';
 import { fail, ok } from './modbus/result';
-import { Poller, type PollSink, type RegisterReader } from './poller';
+import { type InvalidDetail, Poller, type PollSink, type RegisterReader } from './poller';
 import { ManualTimers } from './manual-timers.test';
 import { loadRegisters } from './registers/plant';
 import type { RegisterEntry } from './registers/types';
@@ -14,6 +14,8 @@ class FakeClient implements RegisterReader {
     public words = new Map<number, number>();
     public connectResults: Result<void>[] = [];
     public exceptionAddresses = new Set<number>();
+    /** answers for exact requests (`3@1032x3`), used before the address map */
+    public scripted = new Map<string, number[]>();
     public requests: string[] = [];
     public closed = false;
     public onDisconnect: (reason: ModbusError) => void = () => undefined;
@@ -22,7 +24,12 @@ class FakeClient implements RegisterReader {
         return Promise.resolve(this.connectResults.shift() ?? ok(undefined));
     }
     public readRegisters(fc: 3 | 4, address: number, count: number): Promise<Result<number[]>> {
-        this.requests.push(`${fc}@${address}x${count}`);
+        const request = `${fc}@${address}x${count}`;
+        this.requests.push(request);
+        const scripted = this.scripted.get(request);
+        if (scripted) {
+            return Promise.resolve(ok([...scripted]));
+        }
         for (let a = address; a < address + count; a++) {
             if (this.exceptionAddresses.has(a)) {
                 return Promise.resolve(fail('exception', 'Modbus exception 2', 2));
@@ -44,6 +51,7 @@ class RecordingSink implements PollSink {
     public writes: { id: string; value: number | null; valid: boolean }[] = [];
     public connections: boolean[] = [];
     public invalids: string[] = [];
+    public invalidDetails: InvalidDetail[] = [];
     public absents: string[] = [];
     public errors: string[] = [];
     public successes = 0;
@@ -59,8 +67,9 @@ class RecordingSink implements PollSink {
     public connection(connected: boolean): void {
         this.connections.push(connected);
     }
-    public invalid(r: RegisterEntry): void {
+    public invalid(r: RegisterEntry, detail: InvalidDetail): void {
         this.invalids.push(r.id);
+        this.invalidDetails.push(detail);
     }
     public absent(r: RegisterEntry): void {
         this.absents.push(r.id);
@@ -157,6 +166,50 @@ describe('Poller', () => {
         expect(sink.writes).to.deep.include({ id: 'charging_pump_status', value: null, valid: false });
         expect(sink.writes).to.deep.include({ id: 'hp_sum_alarm', value: null, valid: false });
         expect(sink.invalids).to.have.members(['charging_pump_status', 'hp_sum_alarm']);
+        poller.stop();
+    });
+
+    it('reads an out-of-range register of a batch again on its own and takes the value of that read', async () => {
+        client.scripted.set('4@1032x3', [46, 46, 80]); // the batch delivers 80 for the switch-off temperature (max 67)
+        client.scripted.set('3@1034x1', [60]); // read on its own it is 60
+        const poller = makePoller(['dhw_setpoint', 'dhw_charge_on_temp', 'dhw_charge_off_temp']);
+        poller.start();
+        await timers.advance(0);
+        expect(client.requests).to.deep.equal(['4@1032x3', '3@1034x1']);
+        expect(sink.writes).to.deep.include({ id: 'dhw_charge_off_temp', value: 60, valid: true });
+        expect(sink.invalids).to.deep.equal([]);
+        poller.stop();
+    });
+
+    it('calls a value invalid when the read on its own is out of range too, and reports why', async () => {
+        client.scripted.set('4@1032x3', [46, 46, 80]);
+        client.scripted.set('3@1034x1', [80]);
+        const poller = makePoller(['dhw_setpoint', 'dhw_charge_on_temp', 'dhw_charge_off_temp']);
+        poller.start();
+        await timers.advance(0);
+        expect(sink.writes).to.deep.include({ id: 'dhw_charge_off_temp', value: null, valid: false });
+        expect(sink.invalids).to.deep.equal(['dhw_charge_off_temp']);
+        expect(sink.invalidDetails).to.deep.equal([{ reason: 'above_max', value: 80, words: [80] }]);
+        poller.stop();
+    });
+
+    it('does not read a register again that was read on its own already', async () => {
+        client.scripted.set('4@1034x1', [80]);
+        const poller = makePoller(['dhw_charge_off_temp']);
+        poller.start();
+        await timers.advance(0);
+        expect(client.requests).to.deep.equal(['4@1034x1']);
+        expect(sink.invalidDetails).to.deep.equal([{ reason: 'above_max', value: 80, words: [80] }]);
+        poller.stop();
+    });
+
+    it('does not read a "not available" register again', async () => {
+        client.scripted.set('4@1032x3', [46, 46, 0xffff]);
+        const poller = makePoller(['dhw_setpoint', 'dhw_charge_on_temp', 'dhw_charge_off_temp']);
+        poller.start();
+        await timers.advance(0);
+        expect(client.requests).to.deep.equal(['4@1032x3']);
+        expect(sink.invalidDetails).to.deep.equal([{ reason: 'unavailable', words: [0xffff] }]);
         poller.stop();
     });
 

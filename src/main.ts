@@ -41,7 +41,7 @@ import {
     type DeletionCandidate,
     type PlannedObject,
 } from './lib/object-tree';
-import { Poller, type PollSink } from './lib/poller';
+import { Poller, type InvalidDetail, type PollSink } from './lib/poller';
 import type { PlantConfig } from './lib/registers/plant';
 import { plantToNative, runScan, type ScanResult, scanToCsv, summarizeScan, suggestPlant } from './lib/scan';
 import { activeRegisters, loadRegisters } from './lib/registers/plant';
@@ -167,6 +167,40 @@ function formHost(config: Record<string, unknown> | undefined): string {
     return typeof config?.host === 'string' ? config.host.trim() : '';
 }
 
+/** The last invalid reading of a register, as the support file shows it. */
+type InvalidReading = SupportInput['registers']['invalidDetails'][string];
+
+/**
+ * The documented range of a register in words, for a log line.
+ *
+ * @param reg the register
+ * @param reg.min documented minimum or `null`
+ * @param reg.max documented maximum or `null`
+ */
+function describeRange(reg: { min: number | null; max: number | null }): string {
+    if (reg.min !== null && reg.max !== null) {
+        return `outside the documented range ${reg.min} to ${reg.max}`;
+    }
+    return reg.min !== null ? `below the documented minimum ${reg.min}` : `above the documented maximum ${reg.max}`;
+}
+
+/**
+ * What a log line says about an invalid reading.
+ *
+ * @param detail the reading
+ */
+function describeInvalid(detail: InvalidDetail): string {
+    const words = `raw words ${detail.words.map(word => `0x${word.toString(16).padStart(4, '0')}`).join(' ')}`;
+    switch (detail.reason) {
+        case 'unavailable':
+            return `the device reports "not available" (${words})`;
+        case 'undecodable':
+            return `the words cannot be decoded (${words})`;
+        default:
+            return `${detail.value} is ${detail.reason === 'below_min' ? 'below the minimum' : 'above the maximum'} of the documented range (${words})`;
+    }
+}
+
 /** Names of the Navigator generations in the test message. */
 const FAMILY_NAMES: Record<NavigatorFamily, string> = {
     nav20: 'Navigator 2.0',
@@ -210,6 +244,10 @@ class IdmModbus extends utils.Adapter {
     private registerCount = 0;
     private readonly invalidFlushed = new Map<string, number>();
     private readonly invalidLogged = new Map<string, number>();
+    /** the last invalid reading of every register that has one (cleared when it reads valid again), for the support file */
+    private readonly invalidDetails = new Map<string, InvalidReading>();
+    /** registers whose out-of-range value was already warned about (until they read valid again) */
+    private readonly rangeWarned = new Set<string>();
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({
@@ -984,6 +1022,8 @@ class IdmModbus extends utils.Adapter {
                 if (valid) {
                     this.validSeen.add(reg.id);
                     this.validNow.add(reg.id);
+                    this.invalidDetails.delete(reg.id);
+                    this.rangeWarned.delete(reg.id);
                 } else {
                     this.validNow.delete(reg.id);
                 }
@@ -1003,14 +1043,26 @@ class IdmModbus extends utils.Adapter {
             connection: connected => {
                 this.put('info.connection', connected, true);
             },
-            invalid: reg => {
+            invalid: (reg, detail) => {
                 this.invalidCounts.set(reg.id, (this.invalidCounts.get(reg.id) ?? 0) + 1);
+                this.invalidDetails.set(reg.id, {
+                    reason: detail.reason,
+                    ...(detail.value !== undefined ? { value: detail.value } : {}),
+                    rawWords: detail.words,
+                    min: reg.min,
+                    max: reg.max,
+                });
+                const outOfRange = detail.reason === 'below_min' || detail.reason === 'above_max';
+                if (outOfRange && !this.rangeWarned.has(reg.id)) {
+                    this.rangeWarned.add(reg.id);
+                    this.log.warn(
+                        `${reg.id} (${reg.address}) delivers ${detail.value}, ${describeRange(reg)}; the value is ignored. Repeats are logged at debug level until the register reads valid again`,
+                    );
+                }
                 const now = Date.now();
                 if (now - (this.invalidLogged.get(reg.id) ?? 0) >= INVALID_LOG_INTERVAL_MS) {
                     this.invalidLogged.set(reg.id, now);
-                    this.log.debug(
-                        `${reg.id} (${reg.address}) reports an invalid value (not available or out of range)`,
-                    );
+                    this.log.debug(`${reg.id} (${reg.address}) reads invalid: ${describeInvalid(detail)}`);
                 }
             },
             absent: reg => {
@@ -1223,6 +1275,7 @@ class IdmModbus extends utils.Adapter {
                 enabled: this.registerCount,
                 absent: [...this.absentIds].sort(),
                 invalidReadings: Object.fromEntries([...this.invalidCounts].sort()),
+                invalidDetails: Object.fromEntries([...this.invalidDetails].sort()),
             },
             samples: Object.fromEntries(
                 [...this.samples]

@@ -3,7 +3,7 @@ import { buildReadBlocks, type ReadBlock } from './modbus/batching';
 import { nextReconnectDelayMs } from './modbus/backoff';
 import { notConnected, type ModbusError, type Result } from './modbus/result';
 import type { PollGroup, RegisterEntry } from './registers/types';
-import { interpretWords, shouldWrite } from './value';
+import { interpretWords, isOutOfRange, shouldWrite, type InvalidReason } from './value';
 
 /** Failed reads (Modbus exception) before a register is treated as not present (spec "Fehlerbehandlung"). */
 const ABSENT_AFTER_FAILURES = 3;
@@ -20,14 +20,24 @@ export interface RegisterReader {
     close(): void;
 }
 
+/** What is known about an invalid reading: why, the number the device delivered (out of range only) and the raw words. */
+export interface InvalidDetail {
+    /** why the reading is invalid */
+    reason: InvalidReason;
+    /** the decoded number of an out-of-range reading */
+    value?: number;
+    /** the raw register words of the reading */
+    words: number[];
+}
+
 /** What the poller reports to the adapter. */
 export interface PollSink {
     /** a value changed or needs its periodic refresh; `null` = invalid (sentinel/out of range) */
     write(reg: RegisterEntry, value: number | null, valid: boolean): void;
     /** connection state changed */
     connection(connected: boolean): void;
-    /** a register answered with an invalid value (counter `diag.invalid.<id>`) */
-    invalid(reg: RegisterEntry): void;
+    /** a register answered with an invalid value (counter `diag.invalid.<id>`); an out-of-range one was read a second time on its own first */
+    invalid(reg: RegisterEntry, detail: InvalidDetail): void;
     /** a register was marked absent after repeated exceptions */
     absent(reg: RegisterEntry): void;
     /** a request failed (sanitized message), for `diag.lastError` */
@@ -346,18 +356,23 @@ export class Poller {
         if (!client || epoch !== this.epoch) {
             return false;
         }
-        const startedAt = this.options.now();
-        const result = await client.readRegisters(block.fc, block.start, block.count);
-        this.requests++;
-        this.lastRequestAt = this.options.now();
-        this.requestMs += this.lastRequestAt - startedAt;
+        const result = await this.request(client, block.fc, block.start, block.count);
         if (epoch !== this.epoch) {
             return false;
         }
         if (result.ok) {
             for (const { reg, offset } of block.items) {
                 this.failures.delete(reg.id);
-                this.report(reg, result.value.slice(offset, offset + reg.words));
+                if (
+                    !(await this.report(
+                        reg,
+                        result.value.slice(offset, offset + reg.words),
+                        block.items.length > 1,
+                        epoch,
+                    ))
+                ) {
+                    return false;
+                }
             }
             return true;
         }
@@ -381,6 +396,23 @@ export class Poller {
         return true;
     }
 
+    /**
+     * One read request, counted for the request statistics.
+     *
+     * @param client the connection
+     * @param fc function code
+     * @param start first address
+     * @param count number of registers
+     */
+    private async request(client: RegisterReader, fc: 3 | 4, start: number, count: number): Promise<Result<number[]>> {
+        const startedAt = this.options.now();
+        const result = await client.readRegisters(fc, start, count);
+        this.requests++;
+        this.lastRequestAt = this.options.now();
+        this.requestMs += this.lastRequestAt - startedAt;
+        return result;
+    }
+
     private registerFailure(reg: RegisterEntry, error: ModbusError): void {
         const count = (this.failures.get(reg.id) ?? 0) + 1;
         this.failures.set(reg.id, count);
@@ -394,11 +426,53 @@ export class Poller {
         }
     }
 
-    private report(reg: RegisterEntry, words: readonly number[]): void {
-        const decoded = interpretWords(reg, words, this.options.floatWordOrder);
+    /**
+     * Report one register. A value outside the documented range that came out of a batch is read again on its own before it
+     * is called invalid: some controllers deliver wrong data inside a large batch where the single read is right.
+     *
+     * @param reg the register
+     * @param words its raw words
+     * @param fromBatch whether the words came from a request that covered several registers
+     * @param epoch connection generation the cycle belongs to
+     * @returns false when the cycle must end (connection problem or a newer generation)
+     */
+    private async report(
+        reg: RegisterEntry,
+        words: readonly number[],
+        fromBatch: boolean,
+        epoch: number,
+    ): Promise<boolean> {
+        let raw = words;
+        let decoded = interpretWords(reg, raw, this.options.floatWordOrder);
+        const client = this.client;
+        if (fromBatch && isOutOfRange(decoded) && client) {
+            // single register with the documented function code, like the fallback for a failed block
+            const single = buildReadBlocks([reg], undefined, undefined, false)[0];
+            const again = await this.request(client, single.fc, single.start, single.count);
+            if (epoch !== this.epoch) {
+                return false;
+            }
+            if (again.ok) {
+                raw = again.value;
+                decoded = interpretWords(reg, raw, this.options.floatWordOrder);
+                if (decoded.valid) {
+                    this.options.sink.log.debug(
+                        `${reg.id} (${reg.address}) was out of range in a batch read but valid when read on its own`,
+                    );
+                }
+            } else if (again.error.kind !== 'exception') {
+                // timeout / offline / protocol: the client has closed the connection and onDisconnect handles the rest
+                this.options.sink.error(again.error.message);
+                return false;
+            }
+        }
         this.options.sink.sample?.(reg, decoded.value, this.options.now());
         if (!decoded.valid) {
-            this.options.sink.invalid(reg);
+            this.options.sink.invalid(reg, {
+                reason: decoded.reason ?? 'undecodable',
+                ...(decoded.raw !== undefined ? { value: decoded.raw } : {}),
+                words: [...raw],
+            });
         }
         const previous = this.lastWritten.get(reg.id);
         const cycles = this.cyclesSinceWrite.get(reg.id) ?? 0;
@@ -407,5 +481,6 @@ export class Poller {
             this.cyclesSinceWrite.set(reg.id, 0);
             this.options.sink.write(reg, decoded.value, decoded.valid);
         }
+        return true;
     }
 }
