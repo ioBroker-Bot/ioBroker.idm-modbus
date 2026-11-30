@@ -69,6 +69,10 @@ A live picture of your plant on a web page, drawn from the values the adapter re
     ### **WORK IN PROGRESS**
 -->
 
+### **WORK IN PROGRESS**
+
+- (SeaSpotter) statistics: state ids of the external meters may contain umlauts and hyphens (for example `0_userdata.0.Wärmepumpe.WP-Gesamt_P`); before, such an id was rejected as invalid and the source was switched off
+
 ### 0.2.3 (2026-11-30)
 
 - (SeaSpotter) web interface statistics: the runtime totals may also be given in minutes, and a unit of the wrong kind (energy on the runtime page and the other way round) is rejected

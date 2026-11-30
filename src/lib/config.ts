@@ -283,7 +283,8 @@ function externalSource(
     if (typeof id !== 'string' || !id.trim()) {
         return null;
     }
-    if (!/^[\w.-]+(\.[\w.-]+)+$/.test(id.trim())) {
+    // ioBroker allows everything in an id except its forbidden characters (umlauts and hyphens are common in user states)
+    if (!/^[^\][*,;'"`<>\\?\s.]+(\.[^\][*,;'"`<>\\?\s.]+)+$/.test(id.trim())) {
         warnings.push(`${name}: "${id}" is not a valid state id, this source is switched off`);
         return null;
     }
