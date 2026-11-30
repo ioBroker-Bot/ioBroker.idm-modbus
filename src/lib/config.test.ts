@@ -97,6 +97,20 @@ describe('readStatsSettings', () => {
             unit: 'auto',
         });
     });
+    it('accepts state ids with umlauts and hyphens, as users name their own states', () => {
+        const stats = readStatsSettings({
+            extElecPowerId: '0_userdata.0.Wärmepumpe.WP-Gesamt_P',
+            extElecCounterId: '0_userdata.0.Wärmepumpe.WP-Gesamt_E',
+        });
+        expect(stats.electricalPower?.id).to.equal('0_userdata.0.Wärmepumpe.WP-Gesamt_P');
+        expect(stats.electricalCounter?.id).to.equal('0_userdata.0.Wärmepumpe.WP-Gesamt_E');
+        expect(stats.warnings).to.deep.equal([]);
+    });
+    it('rejects ids with characters ioBroker forbids or without an object path', () => {
+        for (const id of ['a.b*', 'a.b,c', 'a.b?c', 'a.b c', 'single', 'a..b', '.a.b']) {
+            expect(readStatsSettings({ extElecPowerId: id }).electricalPower, id).to.equal(null);
+        }
+    });
     it('switches off only the broken source and warns', () => {
         const stats = readStatsSettings({
             extElecCounterId: 'not a state id',
