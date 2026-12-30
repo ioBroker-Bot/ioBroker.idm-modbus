@@ -17,6 +17,7 @@ const input = (): SupportInput => ({
     samples: { outdoor_temp: { value: 8.7, ageSeconds: 4 } },
     scan: null,
     writes: null,
+    detection: null,
     modules: { pv: { enabled: false } },
 });
 
@@ -44,6 +45,16 @@ describe('support report', () => {
         expect(report.registers.absent).to.deep.equal(['compressor_status_2']);
         expect(report.samples.outdoor_temp).to.deep.equal({ value: 8.7, ageSeconds: 4 });
         expect(report.description).to.contain('Attach it to a bug report');
+    });
+
+    it('carries the probes of the generation detection', () => {
+        const probes = ['FC3 1005: answered', 'FC4 90: refused', 'FC3 88: refused', 'FC4 1068: refused'];
+        const report = buildSupportReport(
+            { ...input(), detection: { at: '2026-12-30T08:00:00.000Z', family: 'nav20', confidence: 'high', probes } },
+            new Date('2026-12-30T08:01:00Z'),
+        );
+        expect(report.detection?.probes).to.deep.equal(probes);
+        expect(report.detection?.family).to.equal('nav20');
     });
 
     it('redacts nested values and arrays and leaves numbers and booleans alone', () => {

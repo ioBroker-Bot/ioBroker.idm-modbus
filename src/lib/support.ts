@@ -93,6 +93,8 @@ export interface SupportInput {
     samples: Record<string, { value: number | null; ageSeconds: number }>;
     /** summary and suggestion of the last device scan, or `null` */
     scan: unknown;
+    /** the last generation detection of the test-connection button (probe results only, no host), or `null` when it did not run yet */
+    detection: { at: string; family: string | null; confidence: string; probes: string[] } | null;
     /** write counters per register, or `null` */
     writes: unknown;
     /** state of the optional modules (PV, rooms, GLT, web interface, boost) */

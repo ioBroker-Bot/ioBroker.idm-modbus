@@ -71,6 +71,7 @@ A live picture of your plant on a web page, drawn from the values the adapter re
 
 ### **WORK IN PROGRESS**
 
+- (SeaSpotter) support file: result of the last Navigator generation detection (probed registers and outcomes, no host)
 - (SeaSpotter) dependencies: @iobroker/adapter-core 3.5.0, @iobroker/adapter-dev 2, @iobroker/dev-server 0.9, @iobroker/testing 6.3.6, @iobroker/types 8.0.2, TypeScript 7.1.2, rimraf 6.1.6
 
 ### 0.2.5 (2026-12-12)
