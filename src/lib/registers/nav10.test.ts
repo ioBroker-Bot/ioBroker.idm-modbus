@@ -20,6 +20,10 @@ describe('nav10 register file', () => {
     const registers = expandRegisters(loadFamilySource('nav10', root));
     const byId = new Map(registers.map(r => [r.id, r]));
 
+    it('declares 255 as the "no value" answer of the smart grid status (seen with the utility lock program enabled)', () => {
+        expect(byId.get('smart_grid_status')?.sentinel).to.deep.equal([255]);
+    });
+
     it('is up to date with the source file (run npm run build:registers -- nav10)', () => {
         expect(generated.registers).to.deep.equal(registers);
     });

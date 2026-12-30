@@ -54,3 +54,20 @@ export function fail(kind: ModbusErrorKind, message: string, exceptionCode?: num
 export function notConnected(): Failure {
     return fail('offline', 'Not connected');
 }
+
+/** Modbus exception codes that concern the whole device or its gateway, not one register: acknowledge, busy, gateway path/target. */
+const DEVICE_WIDE_EXCEPTION_CODES: ReadonlySet<number> = new Set([5, 6, 10, 11]);
+
+/**
+ * True for a Modbus exception that says nothing about the requested register (the device is busy or a gateway failed).
+ * Such an answer must neither count towards "this register does not exist" nor decide a generation detection.
+ *
+ * @param error the failure of a read
+ */
+export function concernsWholeDevice(error: ModbusError): boolean {
+    return (
+        error.kind === 'exception' &&
+        error.exceptionCode !== undefined &&
+        DEVICE_WIDE_EXCEPTION_CODES.has(error.exceptionCode)
+    );
+}

@@ -71,6 +71,9 @@ A live picture of your plant on a web page, drawn from the values the adapter re
 
 ### **WORK IN PROGRESS**
 
+- (SeaSpotter) generation detection: an answer without a value (-1.0 or 0xFFFF) from a Navigator 10 register no longer counts as a Navigator 10, and a busy or gateway answer decides nothing
+- (SeaSpotter) a busy or gateway answer to a read no longer counts towards marking a register absent
+- (SeaSpotter) Navigator 10: smart grid status 255 (utility lock program) is read as "no value"
 - (SeaSpotter) support file: result of the last Navigator generation detection (probed registers and outcomes, no host)
 - (SeaSpotter) dependencies: @iobroker/adapter-core 3.5.0, @iobroker/adapter-dev 2, @iobroker/dev-server 0.9, @iobroker/testing 6.3.6, @iobroker/types 8.0.2, TypeScript 7.1.2, rimraf 6.1.6
 
