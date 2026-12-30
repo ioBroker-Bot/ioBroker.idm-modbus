@@ -69,7 +69,7 @@ A live picture of your plant on a web page, drawn from the values the adapter re
     ### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
+### 0.2.6 (2026-12-30)
 
 - (SeaSpotter) generation detection: an answer without a value (-1.0 or 0xFFFF) from a Navigator 10 register no longer counts as a Navigator 10, and a busy or gateway answer decides nothing
 - (SeaSpotter) a busy or gateway answer to a read no longer counts towards marking a register absent

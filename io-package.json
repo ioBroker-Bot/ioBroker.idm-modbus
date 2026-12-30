@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "idm-modbus",
-        "version": "0.2.5",
+        "version": "0.2.6",
         "news": {
+            "0.2.6": {
+                "en": "generation detection counts a Navigator 10 register only when it answers with a real value (some Navigator 2.0 controllers answer with \"no value\" instead of refusing, which showed up as Navigator 10); a busy or gateway answer no longer marks a register as missing; Navigator 10 smart grid status 255 is read as no value; the support file shows the result of the last generation detection; dependencies updated",
+                "de": "Die Generationserkennung wertet ein Navigator-10-Register nur noch mit einem echten Wert als Navigator 10 (manche Navigator-2.0-Regler antworten mit „kein Wert“ statt abzulehnen, was als Navigator 10 erkannt wurde); eine Antwort „beschäftigt“ oder vom Gateway lässt kein Register mehr als fehlend gelten; Smart-Grid-Status 255 beim Navigator 10 gilt als kein Wert; die Support-Datei zeigt das Ergebnis der letzten Generationserkennung; Abhängigkeiten aktualisiert",
+                "ru": "обнаружение поколения учитывает регистр Navigator 10 только тогда, когда он отвечает реальным значением (некоторые контроллеры Navigator 2.0 отвечают «нет значения» вместо отказа, что отображается как Navigator 10); ответ «занято» или «шлюз» больше не помечает регистр как отсутствующий; Статус 255 интеллектуальной сети Navigator 10 считывается как отсутствие значения; файл поддержки показывает результат обнаружения последнего поколения; зависимости обновлены",
+                "pt": "a detecção de geração conta um registrador do Navigator 10 somente quando ele responde com um valor real (alguns controladores do Navigator 2.0 respondem com \"nenhum valor\" em vez de recusar, o que apareceu como Navigator 10); uma resposta ocupada ou de gateway não marca mais um registro como ausente; O status 255 da rede inteligente do Navigator 10 é lido como sem valor; o arquivo de suporte mostra o resultado da detecção de última geração; dependências atualizadas",
+                "nl": "generatiedetectie telt een Navigator 10-register alleen als het antwoordt met een echte waarde (sommige Navigator 2.0-controllers antwoorden met \"geen waarde\" in plaats van te weigeren, wat verscheen als Navigator 10); een bezet- of gateway-antwoord markeert niet langer een register als ontbrekend; Navigator 10 smart grid-status 255 wordt gelezen als geen waarde; het ondersteuningsbestand toont het resultaat van de detectie van de laatste generatie; afhankelijkheden bijgewerkt",
+                "fr": "la détection de génération compte un registre Navigator 10 uniquement lorsqu'il répond avec une valeur réelle (certains contrôleurs Navigator 2.0 répondent avec \"aucune valeur\" au lieu de refuser, ce qui s'affiche comme Navigator 10) ; une réponse occupée ou passerelle ne marque plus un registre comme manquant ; L’état 255 du réseau intelligent du Navigator 10 est lu comme aucune valeur ; le fichier support montre le résultat de la détection de dernière génération ; dépendances mises à jour",
+                "it": "il rilevamento della generazione conta un registro Navigator 10 solo quando risponde con un valore reale (alcuni controller Navigator 2.0 rispondono con \"nessun valore\" invece di rifiutare, che veniva visualizzato come Navigator 10); la risposta a occupato o gateway non segnala più una cassa come mancante; Lo stato 255 della smart grid di Navigator 10 viene letto come nessun valore; il file di supporto mostra il risultato del rilevamento dell'ultima generazione; dipendenze aggiornate",
+                "es": "la detección de generación cuenta un registro Navigator 10 sólo cuando responde con un valor real (algunos controladores Navigator 2.0 responden \"sin valor\" en lugar de negarse, lo que apareció como Navigator 10); una respuesta de ocupado o de puerta de enlace ya no marca un registro como faltante; El estado 255 de la red inteligente del Navegador 10 se lee como sin valor; el archivo de soporte muestra el resultado de la detección de última generación; dependencias actualizadas",
+                "pl": "wykrywanie generacji zlicza rejestr Navigatora 10 tylko wtedy, gdy odpowiada wartością rzeczywistą (niektóre kontrolery Navigatora 2.0 odpowiadają „brak wartości” zamiast odmawiać, co pokazało się jako Navigator 10); odpowiedź zajęta lub bramka nie oznacza już rejestru jako brakującego; Stan inteligentnej sieci Navigator 10 255 jest odczytywany jako brak wartości; plik wsparcia pokazuje wynik wykrywania ostatniej generacji; zależności zostały zaktualizowane",
+                "uk": "виявлення генерації враховує регістр Navigator 10 лише тоді, коли він відповідає реальним значенням (деякі контролери Navigator 2.0 відповідають \"немає значення\" замість відмови, що відображається як Navigator 10); відповідь «зайнято» або «шлюз» більше не позначає реєстр як відсутній; Статус інтелектуальної мережі Navigator 10 255 читається як відсутність значення; файл підтримки показує результат визначення останнього покоління; залежності оновлено",
+                "zh-cn": "仅当 Navigator 10 的寄存器返回真实值时，世代检测才将其视为 Navigator 10（某些 Navigator 2.0 控制器会返回“无值”而不是拒绝，因而被误判为 Navigator 10）；设备繁忙或网关的应答不再将寄存器标记为缺失；Navigator 10 的智能电网状态 255 视为无值；支持文件显示最近一次世代检测的结果；更新了依赖项"
+            },
             "0.2.5": {
                 "en": "new states info.unreachable and web.unreachable (the inverse of info.connection and web.connected, role indicator.maintenance.unreach) so that vis and iot show the heat pump as offline; a compressor run that begins in defrost mode is no longer counted as a start or short run; negative web counter readings are ignored; dependencies updated (modbus-connect 5.0.9, @iobroker/types 8)",
                 "de": "neue Datenpunkte info.unreachable und web.unreachable (Umkehrung von info.connection und web.connected, Rolle indicator.maintenance.unreach), damit vis und iot die Wärmepumpe als offline anzeigen; ein Verdichterlauf, der im Abtaumodus beginnt, zählt nicht mehr als Start oder kurzer Lauf; negative Zählerwerte der Weboberfläche werden ignoriert; Abhängigkeiten aktualisiert (modbus-connect 5.0.9, @iobroker/types 8)",
@@ -54,19 +67,6 @@
                 "pl": "nieużywane obiekty z własnymi ustawieniami (historia, logowanie) nie są już usuwane podczas czyszczenia; stany źródłowe kart fotowoltaiki, pomieszczeń, automatyki budynku i statystyk są używane tylko z ack = true (skrypty muszą zapisywać je z ack = true, dziennik wymienia ignorowane stany)",
                 "uk": "невикористані об'єкти з власними налаштуваннями (історія, журналювання) більше не видаляються під час очищення; вихідні стани вкладок фотовольтаїки, приміщень, автоматизації будівлі та статистики використовуються лише з ack = true (скрипти мають записувати їх з ack = true, журнал називає ігноровані стани)",
                 "zh-cn": "清理时不再删除带有自定义设置（历史、日志）的未使用对象；光伏、房间、楼宇自动化和统计标签页的源状态仅在 ack = true 时使用（脚本必须以 ack = true 写入，日志会列出被忽略的状态）"
-            },
-            "0.2.1": {
-                "en": "Navigator 10: the heat sink temperatures, the flow rate (B2) and the groundwater temperatures show no value instead of -1 or 0 on plants without these sensors",
-                "de": "Navigator 10: Die Wärmesenken-Temperaturen, der Durchfluss (B2) und die Grundwassertemperaturen zeigen bei Anlagen ohne diese Sensoren keinen Wert statt -1 oder 0 an",
-                "ru": "Navigator 10: температуры теплоотвода, расход (B2) и температуры грунтовых вод не показывают значения вместо -1 или 0 на установках без этих датчиков",
-                "pt": "Navigator 10: as temperaturas do dissipador de calor, o caudal (B2) e as temperaturas da água subterrânea não mostram valor em vez de -1 ou 0 em instalações sem estes sensores",
-                "nl": "Navigator 10: de temperaturen van de warmteafgifte, de doorstroming (B2) en de grondwatertemperaturen tonen geen waarde in plaats van -1 of 0 bij installaties zonder deze sensoren",
-                "fr": "Navigator 10 : les températures du puits de chaleur, le débit (B2) et les températures de la nappe phréatique n'affichent aucune valeur au lieu de -1 ou 0 sur les installations sans ces capteurs",
-                "it": "Navigator 10: le temperature del dissipatore di calore, la portata (B2) e le temperature dell'acqua di falda non mostrano alcun valore invece di -1 o 0 negli impianti senza questi sensori",
-                "es": "Navigator 10: las temperaturas del sumidero de calor, el caudal (B2) y las temperaturas del agua subterránea no muestran ningún valor en lugar de -1 o 0 en instalaciones sin estos sensores",
-                "pl": "Navigator 10: temperatury odbiornika ciepła, przepływ (B2) i temperatury wód gruntowych nie pokazują wartości zamiast -1 lub 0 w instalacjach bez tych czujników",
-                "uk": "Navigator 10: температури тепловідведення, витрата (B2) і температури ґрунтових вод не показують значення замість -1 або 0 на установках без цих датчиків",
-                "zh-cn": "Navigator 10：在没有这些传感器的系统上，散热侧温度、流量 (B2) 和地下水温度不再显示 -1 或 0，而是不显示数值"
             }
         },
         "titleLang": {
@@ -95,16 +95,8 @@
             "uk": "Підключає теплові насоси IDM із керуванням Navigator до ioBroker локально через Modbus TCP: зчитування, керування та подача значень кімнати, PV та автоматизації будівель",
             "zh-cn": "通过 Modbus TCP 将带有 Navigator 控制的 IDM 热泵本地连接到 ioBroker：读取、控制和馈送室、PV 和楼宇自动化值"
         },
-        "authors": [
-            "SeaSpotter <seatowage@gmail.com>"
-        ],
-        "keywords": [
-            "idm",
-            "heatpump",
-            "modbus",
-            "navigator",
-            "pv"
-        ],
+        "authors": ["SeaSpotter <seatowage@gmail.com>"],
+        "keywords": ["idm", "heatpump", "modbus", "navigator", "pv"],
         "licenseInformation": {
             "type": "free",
             "license": "MIT"
@@ -272,12 +264,8 @@
         "dailyWriteWarn": 24,
         "writeZones": false
     },
-    "encryptedNative": [
-        "webPin"
-    ],
-    "protectedNative": [
-        "webPin"
-    ],
+    "encryptedNative": ["webPin"],
+    "protectedNative": ["webPin"],
     "objects": [],
     "instanceObjects": [
         {
