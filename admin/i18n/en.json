@@ -155,7 +155,7 @@
     "webPin": "PIN of the display",
     "webPort": "Web interface port",
     "webIntervalS": "Interval (s, at least 30)",
-    "webStatisticsIntervalS": "Statistics interval (s, 0 = off, at least 300)",
+    "webStatisticsIntervalS": "Statistics interval (s, 0 = off, at least 30)",
     "webStatisticsHelp": "Reads runtime, heat quantity and electrical energy (today, month, year, total, history back to the start) and calculates the COP from them.",
     "prereqText": "Before the first start: Modbus TCP is switched off by default and has to be enabled on the Navigator once: in the main menu \"Settings\" choose \"Building management\" (Gebäudeleittechnik) and set \"Modbus TCP\" to \"On\" (installer or service level, so ask your installer if you cannot see it). Use a fixed IP address for the Navigator.",
     "webPrereq": "The web interface needs the network PIN of the Navigator. If you do not know it or none is set, it has to be set up on the Navigator first (usually at installer level, ask your installer). Modbus TCP and the web interface are enabled separately; the adapter works without the web interface.",

@@ -16,6 +16,7 @@ import {
     DEFAULT_WEB_PORT,
     DEFAULT_WEB_STATISTICS_INTERVAL_S,
     MIN_WEB_INTERVAL_S,
+    MAX_WEB_STATISTICS_INTERVAL_S,
     MIN_WEB_STATISTICS_INTERVAL_S,
     DEFAULT_PV_MAX_AGE_S,
     DEFAULT_ROOM_HEARTBEAT_S,
@@ -839,7 +840,7 @@ export function readWebSettings(config: Partial<ioBroker.AdapterConfig>, family:
                 : intSetting(
                       statisticsSeconds,
                       MIN_WEB_STATISTICS_INTERVAL_S,
-                      604800,
+                      MAX_WEB_STATISTICS_INTERVAL_S,
                       DEFAULT_WEB_STATISTICS_INTERVAL_S,
                       'Web statistics interval',
                       warnings,

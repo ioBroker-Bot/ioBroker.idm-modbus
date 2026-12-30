@@ -209,7 +209,7 @@
     "webPortHelp": "0 = automatycznie: 80 dla Navigatora 2.0 / Pro, 61220 (WebSocket) dla Navigatora 10",
     "webPrereq": "Interfejs WWW wymaga sieciowego kodu PIN Navigatora. Jeśli jest nieznany lub nieustawiony, trzeba go najpierw skonfigurować w Navigatorze (zwykle na poziomie instalatora, zapytaj instalatora). Modbus TCP i interfejs WWW włącza się osobno; adapter działa także bez interfejsu WWW.",
     "webStatisticsHelp": "Odczytuje czas pracy, ilość ciepła i zużycie energii elektrycznej (dziś, miesiąc, rok, razem, historia od początku) i oblicza z nich COP.",
-    "webStatisticsIntervalS": "Interwał statystyk (s, 0 = wyłączone, co najmniej 300)",
+    "webStatisticsIntervalS": "Interwał statystyk (s, 0 = wyłączone, co najmniej 30)",
     "writeDhw": "Zezwól na zapis: ustawienia ciepłej wody",
     "writeExpert": "Zezwól na zapis: biwalencja i kaskada (tryb eksperta)",
     "writeExpertHelp": "Błędne wartości zmieniają konfigurację całej instalacji. Tylko dla osób, które wiedzą, co robią.",

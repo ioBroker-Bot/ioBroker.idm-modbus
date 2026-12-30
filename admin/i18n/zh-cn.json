@@ -209,7 +209,7 @@
     "webPortHelp": "0 = 自动：对于 Navigator 2.0 / Pro 为 80，对于 Navigator 10 为 61220 (WebSocket)",
     "webPrereq": "网页界面需要 Navigator 的网络 PIN。如果不知道或未设置，需要先在 Navigator 上设置（通常在安装商级别，请询问安装商）。Modbus TCP 和网页界面需分别启用；没有网页界面适配器也能工作。",
     "webStatisticsHelp": "读取运行时间、热量和用电量（今天、本月、本年、总计、自开始以来的历史），并据此计算 COP。",
-    "webStatisticsIntervalS": "统计间隔（秒，0 = 关闭，至少 300）",
+    "webStatisticsIntervalS": "统计间隔（秒，0 = 关闭，至少 30）",
     "writeDhw": "允许写入：热水设置",
     "writeExpert": "允许写入：双价与级联（专家模式）",
     "writeExpertHelp": "此处错误的值会改变整套设备的配置。仅供清楚自己在做什么的用户使用。",

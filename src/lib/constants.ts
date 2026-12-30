@@ -114,7 +114,10 @@ export const DEFAULT_WEB_PORT = 80;
 /** The Navigator 10 serves its web interface on a WebSocket on this port. */
 export const DEFAULT_NAV10_WEB_PORT = 61220;
 export const DEFAULT_WEB_STATISTICS_INTERVAL_S = 900;
-export const MIN_WEB_STATISTICS_INTERVAL_S = 300;
+export const MIN_WEB_STATISTICS_INTERVAL_S = 30;
+export const MAX_WEB_STATISTICS_INTERVAL_S = 1800;
+/** After repeated failures the web modules wait up to this many intervals between attempts (2, 4, 8, ...). */
+export const MAX_WEB_BACKOFF_FACTOR = 8;
 
 /** Hot water boost (spec Modul E): default target temperature and time limit. */
 export const DEFAULT_BOOST_TARGET_C = 55;

@@ -97,7 +97,7 @@ export class WebClient {
         const token = /csrf_token="([0-9a-zA-Z]+)"/.exec(page.value.body)?.[1];
         if (!token) {
             this.reset();
-            return fail('protocol', 'Login to the web interface failed (wrong PIN?)');
+            return fail('auth', 'Login to the web interface failed (wrong PIN?)');
         }
         this.csrf = token;
         return ok(undefined);

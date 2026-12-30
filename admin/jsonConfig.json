@@ -287,7 +287,7 @@
                     "label": "webStatisticsIntervalS",
                     "help": "webStatisticsHelp",
                     "min": 0,
-                    "max": 604800,
+                    "max": 1800,
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,

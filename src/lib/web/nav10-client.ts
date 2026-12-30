@@ -217,7 +217,7 @@ export class Nav10Client {
         if (authorized !== true) {
             this.drop();
             return fail(
-                'protocol',
+                authorized === false ? 'auth' : 'protocol',
                 authorized === false ? 'The Navigator rejected the PIN' : 'The Navigator did not recognise the login',
             );
         }

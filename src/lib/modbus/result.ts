@@ -8,6 +8,8 @@ export type ModbusErrorKind =
     | 'timeout'
     /** the device answered with a Modbus exception (e.g. 02 = illegal data address) */
     | 'exception'
+    /** the device refused the login (wrong PIN); asking again can lock the login of the device */
+    | 'auth'
     /** malformed or unexpected response; the connection has been closed */
     | 'protocol'
     /** rejected locally before anything was sent */
