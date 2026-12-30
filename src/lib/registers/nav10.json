@@ -334,7 +334,9 @@
             "step": null,
             "ownRange": false,
             "cyclicSec": null,
-            "sentinel": [],
+            "sentinel": [
+                255
+            ],
             "enum": {
                 "0": {
                     "en": "Red",

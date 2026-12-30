@@ -273,6 +273,55 @@ describe('WebRunner', () => {
         expect(t.published.get('web.connected')).to.equal(true);
         expect(t.published.get('web.unreachable')).to.equal(false);
     });
+
+    it('stops for good when the Navigator refuses the PIN, so that its local login is not locked', async () => {
+        let asked = 0;
+        const t = make(() => {
+            asked++;
+            return Promise.resolve(fail('auth', 'Login to the web interface failed (wrong PIN?)'));
+        });
+        await t.runner.start();
+        const afterStart = asked;
+        for (let i = 0; i < 5; i++) {
+            await t.runner.tick();
+            await t.runner.statisticsTick();
+        }
+        expect(asked).to.equal(afterStart); // nothing asked any more
+        expect(afterStart).to.be.at.most(2); // one login attempt for the rooms, at most one for the statistics
+        expect(t.published.get('web.connected')).to.equal(false);
+        expect(t.log.filter(l => l.startsWith('warn'))).to.have.length(1);
+        expect(t.log.join('\n')).to.contain('refused the PIN');
+    });
+
+    it('asks less often after failures (every 2nd, 4th, 8th cycle at most) and starts over after a success', async () => {
+        let asked = 0;
+        let up = false;
+        const t = make(() => {
+            asked++;
+            return Promise.resolve(up ? ok(rooms) : fail('connect', 'The web interface is not reachable'));
+        });
+        await t.runner.start(); // cycle 1: asked
+        for (let cycle = 2; cycle <= 8; cycle++) {
+            await t.runner.tick();
+        }
+        // cycle 1 asked, 2 skipped, 3 asked, 4-6 skipped, 7 asked, 8 skipped
+        expect(asked).to.be.lessThan(8);
+        const before = asked;
+        for (let cycle = 9; cycle <= 24; cycle++) {
+            await t.runner.tick();
+        }
+        // from here on at most one attempt per 8 cycles
+        expect(asked - before).to.be.at.most(3);
+        up = true;
+        for (let i = 0; i < 8; i++) {
+            await t.runner.tick();
+        }
+        expect(t.published.get('web.connected')).to.equal(true); // it comes back within 8 cycles
+        const recovered = asked;
+        await t.runner.tick();
+        await t.runner.tick();
+        expect(asked - recovered).to.be.greaterThan(1); // asking at the full rate again (the rooms and the settings tree)
+    });
 });
 
 describe('web statistics', () => {

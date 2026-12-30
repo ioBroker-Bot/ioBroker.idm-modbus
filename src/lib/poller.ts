@@ -1,7 +1,7 @@
 import { type FloatWordOrder, KEEPALIVE_AFTER_MS, KEEPALIVE_CHECK_MS } from './constants';
 import { buildReadBlocks, type ReadBlock } from './modbus/batching';
 import { nextReconnectDelayMs } from './modbus/backoff';
-import { notConnected, type ModbusError, type Result } from './modbus/result';
+import { concernsWholeDevice, notConnected, type ModbusError, type Result } from './modbus/result';
 import type { PollGroup, RegisterEntry } from './registers/types';
 import { interpretWords, isOutOfRange, shouldWrite, type InvalidReason } from './value';
 
@@ -289,8 +289,8 @@ export class Poller {
         if (this.options.now() - this.lastRequestAt >= KEEPALIVE_AFTER_MS) {
             const result = await client.readRegisters(keepAlive.fc, keepAlive.address, keepAlive.count);
             this.lastRequestAt = this.options.now();
-            if (!result.ok && result.error.kind !== 'exception') {
-                // the client has closed the connection; onDisconnect starts the reconnect
+            if (!result.ok && (result.error.kind !== 'exception' || concernsWholeDevice(result.error))) {
+                // the client has closed the connection (onDisconnect starts the reconnect) or the device was busy
                 this.options.sink.error(result.error.message);
             }
         }
@@ -376,8 +376,9 @@ export class Poller {
             }
             return true;
         }
-        if (result.error.kind !== 'exception') {
-            // timeout / offline / protocol: the client has closed the connection and onDisconnect handles the rest
+        if (result.error.kind !== 'exception' || concernsWholeDevice(result.error)) {
+            // timeout / offline / protocol: the client has closed the connection and onDisconnect handles the rest.
+            // A busy or gateway answer concerns the whole device: the cycle ends, no register is blamed and the next cycle asks again.
             this.options.sink.error(result.error.message);
             return false;
         }
@@ -460,8 +461,8 @@ export class Poller {
                         `${reg.id} (${reg.address}) was out of range in a batch read but valid when read on its own`,
                     );
                 }
-            } else if (again.error.kind !== 'exception') {
-                // timeout / offline / protocol: the client has closed the connection and onDisconnect handles the rest
+            } else if (again.error.kind !== 'exception' || concernsWholeDevice(again.error)) {
+                // timeout / offline / protocol (the client has closed the connection and onDisconnect handles the rest) or a busy device
                 this.options.sink.error(again.error.message);
                 return false;
             }

@@ -1,4 +1,4 @@
-import type { FloatWordOrder } from './constants';
+import { MAX_WEB_BACKOFF_FACTOR, type FloatWordOrder } from './constants';
 import { checkWrite } from './control/rules';
 import type { Result } from './modbus/result';
 import type { RegisterEntry } from './registers/types';
@@ -55,6 +55,36 @@ export class Ticker {
             this.timers.clearInterval(this.handle);
             this.handle = undefined;
         }
+    }
+}
+
+/**
+ * Backoff for a cyclic read of the web interface: after a failure the next attempts are skipped (every 2nd, 4th, 8th interval at
+ * most), so a Navigator that is off or slow is not asked at the full rate forever. A success starts over.
+ */
+export class Backoff {
+    private failures = 0;
+    private skip = 0;
+
+    /** True while this cycle is to be skipped; call at the start of every cycle. */
+    public shouldSkip(): boolean {
+        if (this.skip > 0) {
+            this.skip--;
+            return true;
+        }
+        return false;
+    }
+
+    /** The cycle failed. */
+    public failed(): void {
+        this.failures++;
+        this.skip = Math.min(2 ** this.failures, MAX_WEB_BACKOFF_FACTOR) - 1;
+    }
+
+    /** The cycle worked. */
+    public succeeded(): void {
+        this.failures = 0;
+        this.skip = 0;
     }
 }
 

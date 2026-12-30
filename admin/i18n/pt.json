@@ -209,7 +209,7 @@
     "webPortHelp": "0 = automático: 80 para o Navigator 2.0 / Pro, 61220 (WebSocket) para o Navigator 10",
     "webPrereq": "A interface web precisa do PIN de rede do Navigator. Se o desconhece ou não está definido, tem de ser configurado primeiro no Navigator (normalmente ao nível do instalador, pergunte ao instalador). O Modbus TCP e a interface web são ativados em separado; o adaptador funciona sem a interface web.",
     "webStatisticsHelp": "Lê tempo de funcionamento, quantidade de calor e consumo de eletricidade (hoje, mês, ano, total, histórico desde o início) e calcula o COP.",
-    "webStatisticsIntervalS": "Intervalo das estatísticas (s, 0 = desligado, mínimo 300)",
+    "webStatisticsIntervalS": "Intervalo das estatísticas (s, 0 = desligado, mínimo 30)",
     "writeDhw": "Permitir escrita: definições de água quente",
     "writeExpert": "Permitir escrita: bivalência e cascata (modo especialista)",
     "writeExpertHelp": "Valores errados aqui alteram a configuração de toda a instalação. Apenas para quem sabe o que está a fazer.",

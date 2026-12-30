@@ -209,7 +209,7 @@
     "webPortHelp": "0 = automatisch: 80 für den Navigator 2.0 / Pro, 61220 (WebSocket) für den Navigator 10",
     "webPrereq": "Die Weboberfläche braucht die Netzwerk-PIN des Navigators. Ist sie unbekannt oder nicht gesetzt, muss sie zuerst am Navigator eingerichtet werden (meist auf Installateurebene, den Installateur fragen). Modbus TCP und die Weboberfläche werden getrennt aktiviert; der Adapter funktioniert auch ohne Weboberfläche.",
     "webStatisticsHelp": "Liest Laufzeit, Wärmemenge und Stromverbrauch (heute, Monat, Jahr, gesamt, Verlauf seit Beginn) und berechnet daraus die Arbeitszahl.",
-    "webStatisticsIntervalS": "Statistik-Intervall (s, 0 = aus, mindestens 300)",
+    "webStatisticsIntervalS": "Statistik-Intervall (s, 0 = aus, mindestens 30)",
     "writeDhw": "Schreiben erlauben: Warmwasser-Einstellungen",
     "writeExpert": "Schreiben erlauben: Bivalenz und Kaskade (Expertenmodus)",
     "writeExpertHelp": "Falsche Werte hier verändern die Auslegung der gesamten Anlage. Nur für Anwender, die wissen, was sie tun.",

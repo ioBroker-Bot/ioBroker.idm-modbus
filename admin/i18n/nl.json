@@ -209,7 +209,7 @@
     "webPortHelp": "0 = automatisch: 80 voor de Navigator 2.0 / Pro, 61220 (WebSocket) voor de Navigator 10",
     "webPrereq": "De webinterface heeft de netwerkpincode van de Navigator nodig. Is die onbekend of niet ingesteld, dan moet hij eerst op de Navigator worden ingesteld (meestal op installateursniveau, vraag de installateur). Modbus TCP en de webinterface worden apart ingeschakeld; de adapter werkt ook zonder webinterface.",
     "webStatisticsHelp": "Leest looptijd, warmtehoeveelheid en elektriciteitsverbruik (vandaag, maand, jaar, totaal, verloop sinds het begin) en berekent daaruit de COP.",
-    "webStatisticsIntervalS": "Statistiekinterval (s, 0 = uit, minimaal 300)",
+    "webStatisticsIntervalS": "Statistiekinterval (s, 0 = uit, minimaal 30)",
     "writeDhw": "Schrijven toestaan: warmwaterinstellingen",
     "writeExpert": "Schrijven toestaan: bivalentie en cascade (expertmodus)",
     "writeExpertHelp": "Verkeerde waarden hier veranderen de opzet van de hele installatie. Alleen voor wie weet wat hij doet.",

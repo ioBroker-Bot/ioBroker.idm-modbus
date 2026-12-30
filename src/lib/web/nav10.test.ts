@@ -98,7 +98,7 @@ describe('Nav10Client', () => {
             await client({ unreachable: true }).getSetting('4768'),
             await client({ silent: true }).getSetting('4768'),
         ];
-        expect(results.map(r => !r.ok && r.error.kind)).to.deep.equal(['protocol', 'connect', 'timeout']);
+        expect(results.map(r => !r.ok && r.error.kind)).to.deep.equal(['auth', 'connect', 'timeout']);
         expect(JSON.stringify(results)).to.not.match(/10\.9\.9\.9|p@ss|p%40ss/);
     });
 
@@ -154,6 +154,8 @@ describe('Nav10Runner', () => {
         expect(t.published.get('web.connected')).to.equal(false);
         expect(t.published.get('web.unreachable')).to.equal(true);
         expect(t.log.filter(l => l.startsWith('warn'))).to.have.length(1);
-        expect(t.log.join('\n')).to.contain('rejected the PIN').and.to.not.contain('p@ss');
+        expect(t.log.join('\n')).to.contain('refused the PIN').and.to.not.contain('p@ss');
+        await t.runner.tick(); // the module stopped: no second login attempt, no second warning
+        expect(t.log.filter(l => l.startsWith('warn'))).to.have.length(1);
     });
 });

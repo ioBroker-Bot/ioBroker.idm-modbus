@@ -14,6 +14,8 @@ class FakeClient implements RegisterReader {
     public words = new Map<number, number>();
     public connectResults: Result<void>[] = [];
     public exceptionAddresses = new Set<number>();
+    /** the Modbus exception code of `exceptionAddresses` (2 = illegal address; 6 = device busy) */
+    public exceptionCode = 2;
     /** answers for exact requests (`3@1032x3`), used before the address map */
     public scripted = new Map<string, number[]>();
     public requests: string[] = [];
@@ -32,7 +34,7 @@ class FakeClient implements RegisterReader {
         }
         for (let a = address; a < address + count; a++) {
             if (this.exceptionAddresses.has(a)) {
-                return Promise.resolve(fail('exception', 'Modbus exception 2', 2));
+                return Promise.resolve(fail('exception', `Modbus exception ${this.exceptionCode}`, this.exceptionCode));
             }
         }
         return Promise.resolve(ok(Array.from({ length: count }, (_, i) => this.words.get(address + i) ?? 0)));
@@ -226,6 +228,22 @@ describe('Poller', () => {
         client.requests.length = 0;
         await timers.advance(30000);
         expect(client.requests).to.deep.equal(['4@1050x4']); // the absent one is gone from the block
+        poller.stop();
+    });
+
+    it('does not blame a register for a busy device: no read register by register, never marked absent', async () => {
+        client.exceptionAddresses.add(1054);
+        client.exceptionCode = 6; // server device busy concerns the whole device
+        const poller = makePoller(['hp_flow_temp', 'hp_return_temp', 'hgl_flow_temp']);
+        poller.start();
+        await timers.advance(0);
+        expect(client.requests).to.deep.equal(['4@1050x6']);
+        await timers.advance(30000 * 5);
+        expect(sink.absents).to.deep.equal([]);
+        expect(poller.absentRegisterIds).to.deep.equal([]);
+        client.exceptionAddresses.clear(); // the device is free again
+        await timers.advance(30000);
+        expect(sink.writes.map(w => w.id)).to.include('hgl_flow_temp');
         poller.stop();
     });
 

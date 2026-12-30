@@ -1,5 +1,5 @@
 import type { PlannedObject } from '../object-tree';
-import { FailureLog, type IntervalTimers, type Logger, Ticker } from '../runner-kit';
+import { Backoff, FailureLog, type IntervalTimers, type Logger, Ticker } from '../runner-kit';
 import { IoPublisher, type IoHost } from './io-publisher';
 import { channelObject, publishReachability, reachabilityObjects, stateObject } from './objects';
 import { ManagedObjects } from './managed';
@@ -64,6 +64,10 @@ export class WebRunner {
     private readonly roomObjects: ManagedObjects;
     private readonly roomNameStates = new Set<string>();
     private busy = false;
+    /** the Navigator refused the PIN: nothing is asked any more, so its local login is not locked */
+    private pinRejected = false;
+    private readonly backoff = new Backoff();
+    private readonly statisticsBackoff = new Backoff();
     private namesAt = Number.NEGATIVE_INFINITY;
 
     /**
@@ -103,9 +107,25 @@ export class WebRunner {
         this.statisticsTicker.stop();
     }
 
+    /**
+     * A refused PIN ends the module: the Navigator firmware locks the local login after repeated failures, so asking again would
+     * lock out the user at the display. The settings change (adapter restart) is the way back.
+     */
+    private stopForPin(): void {
+        if (this.pinRejected) {
+            return;
+        }
+        this.pinRejected = true;
+        this.stop();
+        publishReachability((id, value) => this.host.publish(id, value), false);
+        this.host.log.warn(
+            'The Navigator refused the PIN of the web interface: the module is stopped so that the Navigator does not lock its local login. Correct the PIN in the settings',
+        );
+    }
+
     /** Read the three statistics pages one after the other and publish them. Never throws. */
     public async statisticsTick(): Promise<void> {
-        if (this.statisticsBusy) {
+        if (this.statisticsBusy || this.pinRejected || this.statisticsBackoff.shouldSkip()) {
             return;
         }
         this.statisticsBusy = true;
@@ -113,6 +133,10 @@ export class WebRunner {
             const tables: Partial<Record<WebStatisticsKind, WebStatistics>> = {};
             for (const kind of Object.keys(WEB_STATISTICS) as WebStatisticsKind[]) {
                 const answer = await this.host.getData(WEB_STATISTICS[kind].query);
+                if (!answer.ok && answer.error.kind === 'auth') {
+                    this.stopForPin();
+                    return;
+                }
                 const table = answer.ok ? parseStatistics(answer.value, WEB_STATISTICS[kind].unit) : null;
                 if (table) {
                     tables[kind] = table;
@@ -126,6 +150,11 @@ export class WebRunner {
                     this.host.log.debug(`Web statistics ${kind} could not be read`);
                 }
                 await this.host.sleep(1000);
+            }
+            if (Object.keys(tables).length) {
+                this.statisticsBackoff.succeeded();
+            } else {
+                this.statisticsBackoff.failed();
             }
             const states = buildStatisticsStates(tables);
             const fresh = states.objects.filter(o => !this.statisticsObjects.has(o.id));
@@ -143,16 +172,22 @@ export class WebRunner {
 
     /** One pass: rooms always, circuit names now and then. Never throws. */
     public async tick(): Promise<void> {
-        if (this.busy) {
+        if (this.busy || this.pinRejected || this.backoff.shouldSkip()) {
             return;
         }
         this.busy = true;
         try {
             const rooms = await this.host.getData('rooms');
             if (!rooms.ok) {
-                this.fail(rooms.error.message);
+                if (rooms.error.kind === 'auth') {
+                    this.stopForPin();
+                } else {
+                    this.backoff.failed();
+                    this.fail(rooms.error.message);
+                }
                 return;
             }
+            this.backoff.succeeded();
             this.failures.clear();
             publishReachability((id, value) => this.host.publish(id, value), true);
             await this.publishRooms(parseRooms(rooms.value));
@@ -167,6 +202,7 @@ export class WebRunner {
                 }
             }
         } catch (error) {
+            this.backoff.failed();
             this.fail((error as Error).message);
         } finally {
             this.busy = false;

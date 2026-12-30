@@ -1,4 +1,4 @@
-import { FailureLog, type IntervalTimers, type Logger, Ticker } from '../runner-kit';
+import { Backoff, FailureLog, type IntervalTimers, type Logger, Ticker } from '../runner-kit';
 import { IoPublisher, type IoHost } from './io-publisher';
 import { parseInfoTable, type IoGroup, type IoItem } from './io';
 import type { Nav10Client } from './nav10-client';
@@ -32,6 +32,9 @@ export interface Nav10Host extends IoHost {
 export class Nav10Runner {
     private readonly ticker: Ticker;
     private readonly failures: FailureLog;
+    private readonly backoff = new Backoff();
+    /** the Navigator refused the PIN: nothing is asked any more, so its local login is not locked */
+    private pinRejected = false;
     private busy = false;
     private readonly io: IoPublisher;
 
@@ -66,7 +69,7 @@ export class Nav10Runner {
 
     /** One pass over the four tables. Never throws. */
     public async tick(): Promise<void> {
-        if (this.busy) {
+        if (this.busy || this.pinRejected || this.backoff.shouldSkip()) {
             return;
         }
         this.busy = true;
@@ -75,6 +78,7 @@ export class Nav10Runner {
             let reached = false;
             let complete = true;
             let lastError = '';
+            let refused = false;
             for (const group of Object.keys(NAV10_IO_SETTINGS) as IoGroup[]) {
                 const page = await this.client.getSetting(NAV10_IO_SETTINGS[group]);
                 if (page.ok) {
@@ -82,6 +86,7 @@ export class Nav10Runner {
                     tables[group] = parseInfoTable(page.value);
                 } else {
                     lastError = page.error.message;
+                    refused = page.error.kind === 'auth';
                     if (page.error.kind !== 'invalid') {
                         complete = false;
                         break; // the connection or the login failed: the other pages would fail the same way
@@ -90,15 +95,24 @@ export class Nav10Runner {
                 await this.host.sleep(REQUEST_PAUSE_MS);
             }
             publishReachability((id, value) => this.host.publish(id, value), reached);
-            if (reached) {
+            if (refused) {
+                this.pinRejected = true;
+                this.stop();
+                this.host.log.warn(
+                    'The Navigator refused the PIN of the web interface: the module is stopped so that the Navigator does not lock its local login. Correct the PIN in the settings',
+                );
+            } else if (reached) {
+                this.backoff.succeeded();
                 this.failures.clear();
                 if (complete) {
                     await this.io.update(tables); // a partial read would remove the states of the tables it missed
                 }
             } else {
+                this.backoff.failed();
                 this.report(lastError);
             }
         } catch (error) {
+            this.backoff.failed();
             this.report((error as Error).message);
         } finally {
             this.busy = false;

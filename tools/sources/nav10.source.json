@@ -193,6 +193,7 @@
             "address": 90,
             "pdfType": "UCHAR",
             "access": "R",
+            "sentinel": [255],
             "group": "system",
             "poll": "medium",
             "min": 0,
