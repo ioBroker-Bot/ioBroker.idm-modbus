@@ -231,6 +231,8 @@ class IdmModbus extends utils.Adapter {
     private rooms: RoomRunner | null = null;
     private glt: RoomRunner | null = null;
     private web: WebRunner | null = null;
+    /** result of the last generation detection (test-connection button), for the support file */
+    private lastDetection: SupportInput['detection'] = null;
     private nav10: Nav10Runner | null = null;
     private boost: BoostRunner | null = null;
     /** latest reading of every register, for the statistics */
@@ -1193,6 +1195,12 @@ class IdmModbus extends utils.Adapter {
             } else {
                 answer = { result: 'testOk', args: [temperatureText, FAMILY_NAMES[detection.family]] };
             }
+            this.lastDetection = {
+                at: new Date().toISOString(),
+                family: detection.family,
+                confidence: detection.confidence,
+                probes: detection.evidence,
+            };
             this.log.debug(
                 `Family detection: ${detection.family ?? 'undecided'} (${detection.confidence}); ${detection.evidence.join(', ')}`,
             );
@@ -1292,6 +1300,7 @@ class IdmModbus extends utils.Adapter {
                     .map(([id, s]) => [id, { value: s.value, ageSeconds: Math.round((now - s.at) / 1000) }]),
             ),
             scan,
+            detection: this.lastDetection,
             writes,
             modules: {
                 pv: { conflict: await value('pv.writer_conflict'), lastWrite: await value('pv.last_write') },
